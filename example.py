@@ -11,20 +11,19 @@ def main() -> None:
     searcher = IpSearcher(bin_path)
 
     ip = "1.0.1.1"
-    print(searcher.contains_ip(ip))
-    print(searcher.lookup_country(ip))
-    print(searcher.is_china(ip))
+    print(searcher.contains(ip))
+    print(searcher.lookup(ip))
+    print(searcher.matches(ip, "CN"))
+    print(searcher.format_version())
 
     ips = ["1.0.1.1", "8.8.8.8", "240e::1", "2001:db8::"]
-    print(searcher.contains_ips(ips))
-    print(searcher.lookup_countries(ips))
-    print(searcher.matches_countries(ips, "CN"))
+    print(searcher.contains_many(ips))
+    print(searcher.lookup_many(ips))
 
     v4_ips = ["1.0.1.1", "8.8.8.8", "110.16.0.1", "127.0.0.1"]
     packed_v4 = b"".join(socket.inet_pton(socket.AF_INET, ip) for ip in v4_ips)
-    print(searcher.contains_packed(packed_v4, is_v6=False))
-    print(searcher.lookup_countries_packed(packed_v4, is_v6=False))
-    print(searcher.matches_country_packed(packed_v4, "CN", is_v6=False))
+    print(searcher.contains_packed(packed_v4, family="ipv4"))
+    print(searcher.lookup_packed(packed_v4, family="ipv4"))
 
 
 if __name__ == "__main__":

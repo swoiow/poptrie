@@ -28,21 +28,28 @@ bin_path = Path("china-ip.bin")
 searcher = IpSearcher(bin_path)
 
 print("1.0.1.1" in searcher)
-print(searcher.contains_ip("1.0.1.1"))
-print(searcher.lookup_country("1.0.1.1"))
-print(searcher.is_china("1.0.1.1"))
+print(searcher.contains("1.0.1.1"))
+print(searcher.lookup("1.0.1.1"))
+print(searcher.matches("1.0.1.1", "CN"))
+print(searcher.format_version())  # 0 旧格式, 2 PTV2, 3 PTV3, 4 PTV4
 
 ips = ["1.0.1.1", "8.8.8.8", "240e::1", "2001:db8::"]
-print(searcher.contains_ips(ips))
-print(searcher.lookup_countries(ips))
-print(searcher.matches_countries(ips, "CN"))
+print(searcher.contains_many(ips))
+print(searcher.lookup_many(ips))
 
 v4_ips = ["1.0.1.1", "8.8.8.8", "110.16.0.1", "127.0.0.1"]
 packed_v4 = b"".join(socket.inet_pton(socket.AF_INET, ip) for ip in v4_ips)
-print(searcher.contains_packed(packed_v4, is_v6=False))
-print(searcher.lookup_countries_packed(packed_v4, is_v6=False))
-print(searcher.matches_country_packed(packed_v4, "CN", is_v6=False))
+print(searcher.contains_packed(packed_v4, family="ipv4"))
+print(searcher.lookup_packed(packed_v4, family="ipv4"))
 ```
+
+0.8.0 起，无效 IP 或国家码直接抛 `ValueError`，不再静默折叠成
+`False`/`None`。0.8.0 之前的方法（`contains_ip`、`lookup_country`、
+`matches_country`、`contains_ips`、`lookup_countries`、
+`matches_countries`、`lookup_countries_packed`、
+`matches_country_packed`、`is_china`）全部保留为 deprecated 包装；
+`contains_packed` 同时接受新的关键字参数 `family="ipv4"|"ipv6"`
+（与旧的 `is_v6` 标志并存，`family` 优先）。
 
 ## 示例
 

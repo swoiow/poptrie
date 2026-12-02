@@ -32,21 +32,29 @@ bin_path = Path("china-ip.bin")
 searcher = IpSearcher(bin_path)
 
 print("1.0.1.1" in searcher)
-print(searcher.contains_ip("1.0.1.1"))
-print(searcher.lookup_country("1.0.1.1"))
-print(searcher.is_china("1.0.1.1"))
+print(searcher.contains("1.0.1.1"))
+print(searcher.lookup("1.0.1.1"))
+print(searcher.matches("1.0.1.1", "CN"))
+print(searcher.format_version())  # 0 legacy, 2 PTV2, 3 PTV3, 4 PTV4
 
 ips = ["1.0.1.1", "8.8.8.8", "240e::1", "2001:db8::"]
-print(searcher.contains_ips(ips))
-print(searcher.lookup_countries(ips))
-print(searcher.matches_countries(ips, "CN"))
+print(searcher.contains_many(ips))
+print(searcher.lookup_many(ips))
 
 v4_ips = ["1.0.1.1", "8.8.8.8", "110.16.0.1", "127.0.0.1"]
 packed_v4 = b"".join(socket.inet_pton(socket.AF_INET, ip) for ip in v4_ips)
-print(searcher.contains_packed(packed_v4, is_v6=False))
-print(searcher.lookup_countries_packed(packed_v4, is_v6=False))
-print(searcher.matches_country_packed(packed_v4, "CN", is_v6=False))
+print(searcher.contains_packed(packed_v4, family="ipv4"))
+print(searcher.lookup_packed(packed_v4, family="ipv4"))
 ```
+
+Since 0.8.0 an invalid IP or country code raises `ValueError`
+instead of being silently folded into a `False`/`None` result.
+The pre-0.8.0 methods (`contains_ip`, `lookup_country`,
+`matches_country`, `contains_ips`, `lookup_countries`,
+`matches_countries`, `lookup_countries_packed`,
+`matches_country_packed`, `is_china`) are kept as deprecated
+wrappers; `contains_packed` also accepts the new keyword-only
+`family="ipv4"|"ipv6"` argument alongside the legacy `is_v6` flag.
 
 ## Example
 

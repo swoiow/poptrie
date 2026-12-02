@@ -79,23 +79,15 @@ jobs:
       - name: Install build deps
         run: $PYTHON_EXEC -m pip install --upgrade pip
 
-      - name: Build data artifacts
+      # One pass builds each .dat together with its overlap report:
+      # build_geoip emits both from the same processed input, so a
+      # separate dat-only pass would only download every source
+      # twice and build everything twice.
+      - name: Build data artifacts and overlap reports
         env:
           POPTRIE_PRIVATE_SRC: ${{ github.workspace }}/private-src
         run: |
           mkdir -p "$DIST_DIR"
-          $PYTHON_EXEC .github/scripts/build_cn_bin.py \
-            --cn-url "https://github.com/Loyalsoldier/geoip/raw/refs/heads/release/text/cn.txt" \
-            --geoip-zip-url "https://github.com/Loyalsoldier/geoip/archive/refs/heads/release.zip" \
-            --iana-zip-url "https://github.com/HotCakeX/Official-IANA-IP-blocks/archive/refs/heads/main.zip" \
-            --out-cn "$DIST_DIR/geo-cn.dat" \
-            --out-geoip "$DIST_DIR/bgp-geoip.dat" \
-            --out-iana "$DIST_DIR/iana-geoip.dat"
-
-      - name: Build overlap reports
-        env:
-          POPTRIE_PRIVATE_SRC: ${{ github.workspace }}/private-src
-        run: |
           $PYTHON_EXEC .github/scripts/build_overlap_reports.py \
             --cn-url "https://github.com/Loyalsoldier/geoip/raw/refs/heads/release/text/cn.txt" \
             --geoip-zip-url "https://github.com/Loyalsoldier/geoip/archive/refs/heads/release.zip" \
@@ -105,7 +97,8 @@ jobs:
             --out-geoip-dat "$DIST_DIR/bgp-geoip.dat" \
             --out-geoip-overlap "$DIST_DIR/bgp-geoip-overlap.csv" \
             --out-iana-dat "$DIST_DIR/iana-geoip.dat" \
-            --out-iana-overlap "$DIST_DIR/iana-geoip-overlap.csv"
+            --out-iana-overlap "$DIST_DIR/iana-geoip-overlap.csv" \
+            --out-manifest "$DIST_DIR/data-sources.json"
 
       - name: Verify data artifacts
         run: |
@@ -115,6 +108,7 @@ jobs:
           test -f "$DIST_DIR/geo-cn-overlap.csv"
           test -f "$DIST_DIR/bgp-geoip-overlap.csv"
           test -f "$DIST_DIR/iana-geoip-overlap.csv"
+          test -f "$DIST_DIR/data-sources.json"
 
       - name: Upload data artifacts
         uses: actions/upload-artifact@v7
@@ -127,4 +121,5 @@ jobs:
             ${{ env.DIST_DIR }}/geo-cn-overlap.csv
             ${{ env.DIST_DIR }}/bgp-geoip-overlap.csv
             ${{ env.DIST_DIR }}/iana-geoip-overlap.csv
+            ${{ env.DIST_DIR }}/data-sources.json
           retention-days: 3
