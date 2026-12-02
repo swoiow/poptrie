@@ -7,6 +7,8 @@
 - `IpSearcher` 固定指向 `poptrie.ip_searcher.IpSearcher`
 - native 扩展细节由 facade 封装，不再作为顶层公开语义
 
+> [API Migration: pre-0.8.0 → 0.8.x](MIGRATION-v0.8.x.md)
+
 ## 安装
 
 通过 PyPI 安装：
