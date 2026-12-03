@@ -50,30 +50,24 @@ jobs:
           ref: ${{ env.PRIVATE_SRC_REF }}
           path: private-src
 
-      - name: Set up Python 3.14
-        uses: actions/setup-python@v7
+      - name: Set up Rust and Python
+        id: setup_env
+        uses: pylab-me/esg-action-rust/setup@v1
         with:
           python-version: "3.14"
 
-      - name: Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Cargo
-        uses: actions/cache@v6
+      - name: Restore Cargo caches
+        id: cargo_cache
+        uses: pylab-me/esg-action-rust@v1
         with:
-          path: |
-            ~/.cargo/bin/
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            private-src/target/
-          key: ubuntu-cargo-${{ hashFiles('private-src/Cargo.toml') }}
-          restore-keys: |
-            ubuntu-cargo-
+          workspace: private-src
+          key-prefix: poptrie-data
+          profile-name: release
+          toolchain: ${{ steps.setup_env.outputs.toolchain }}
 
       - name: Create venv
         run: |
-          python -m venv .venv
+          "${{ steps.setup_env.outputs.python-path }}" -m venv .venv
           echo "PYTHON_EXEC=$PWD/.venv/bin/python" >> $GITHUB_ENV
 
       - name: Install build deps
@@ -123,3 +117,13 @@ jobs:
             ${{ env.DIST_DIR }}/iana-geoip-overlap.csv
             ${{ env.DIST_DIR }}/data-sources.json
           retention-days: 3
+
+      - name: Save Cargo caches
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: pylab-me/esg-action-rust/save@v1
+        with:
+          workspace: private-src
+          registry-key: ${{ steps.cargo_cache.outputs.registry-key }}
+          target-key: ${{ steps.cargo_cache.outputs.target-key }}
+          registry-paths: ${{ steps.cargo_cache.outputs.registry-paths }}
+          manifests: Cargo.toml
