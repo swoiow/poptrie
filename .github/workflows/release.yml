@@ -136,7 +136,6 @@ jobs:
             They record overlaps found in the source geoip datasets before hole-punching and conflict resolution.
             They do **not** mean the final exported `.dat` files still contain overlapping CIDRs.
 
-            `data-sources.json` records the upstream URLs and SHA-256 hashes of the exact source bytes this build consumed.
 
           generate_release_notes: true
           fail_on_unmatched_files: false
@@ -148,7 +147,6 @@ jobs:
             dist/geo-cn-overlap.csv
             dist/bgp-geoip-overlap.csv
             dist/iana-geoip-overlap.csv
-            dist/data-sources.json
 
   publish_cron:
     runs-on: ubuntu-latest
@@ -176,7 +174,6 @@ jobs:
             They record overlaps found in the source geoip datasets before hole-punching and conflict resolution.
             They do **not** mean the final exported `.dat` files still contain overlapping CIDRs.
 
-            `data-sources.json` records the upstream URLs and SHA-256 hashes of the exact source bytes this build consumed.
 
           fail_on_unmatched_files: false
           files: |
@@ -186,7 +183,6 @@ jobs:
             dist/geo-cn-overlap.csv
             dist/bgp-geoip-overlap.csv
             dist/iana-geoip-overlap.csv
-            dist/data-sources.json
 
       - name: Publish latest release
         uses: softprops/action-gh-release@v3
@@ -201,4 +197,3 @@ jobs:
             dist/geo-cn-overlap.csv
             dist/bgp-geoip-overlap.csv
             dist/iana-geoip-overlap.csv
-            dist/data-sources.json
